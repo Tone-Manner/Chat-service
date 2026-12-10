@@ -11,6 +11,6 @@ public interface UserServiceClient {
 
     // 유저 서비스에서 만들었던 '대화창 사용 권한 요청' API 주소
     @PostMapping("/api/v1/users/chat-rooms/use")
-    ResponseEntity<String> useChatRoom(@RequestHeader("Authorization") String token);
+    ResponseEntity<String> useChatRoom(@RequestHeader("X-User-Email") String email);
 
 }

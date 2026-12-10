@@ -3,7 +3,6 @@ package com.textrefiner.chatservice.controller;
 import com.textrefiner.chatservice.dto.ChatRoomCreateRequest;
 import com.textrefiner.chatservice.entity.ChatRoom;
 import com.textrefiner.chatservice.service.ChatRoomService;
-import com.textrefiner.chatservice.util.JwtParser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,25 +14,21 @@ import java.util.List;
 public class ChatRoomController {
 
     private final ChatRoomService chatRoomService;
-    private final JwtParser jwtParser;
 
-    // 1. 방 생성 API
+    // 1. 방 생성 API (이메일은 gateway가 JWT 검증 후 주입한 X-User-Email 헤더 사용)
     @PostMapping
     public ResponseEntity<ChatRoom> createRoom(
-            @RequestHeader("Authorization") String token,
+            @RequestHeader("X-User-Email") String email,
             @RequestBody ChatRoomCreateRequest request) {
 
-        String email = jwtParser.extractEmail(token);
-
-        ChatRoom room = chatRoomService.createRoom(token, email, request.getRelation());
+        ChatRoom room = chatRoomService.createRoom(email, request.getRelation());
 
         return ResponseEntity.ok(room);
     }
 
     // 2. 내 방 목록 조회 API
     @GetMapping
-    public ResponseEntity<List<ChatRoom>> getMyRooms(@RequestHeader("Authorization") String token) {
-        String email = jwtParser.extractEmail(token);
+    public ResponseEntity<List<ChatRoom>> getMyRooms(@RequestHeader("X-User-Email") String email) {
         List<ChatRoom> rooms = chatRoomService.getMyRooms(email);
         return ResponseEntity.ok(rooms);
     }
