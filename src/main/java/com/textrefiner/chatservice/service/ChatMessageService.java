@@ -7,6 +7,7 @@ import com.textrefiner.chatservice.dto.ai.AiRefineResponse;
 import com.textrefiner.chatservice.entity.ChatMessage;
 import com.textrefiner.chatservice.entity.ChatRoom;
 import com.textrefiner.chatservice.entity.MessageRole;
+import com.textrefiner.chatservice.exception.RoomNotFoundException;
 import com.textrefiner.chatservice.repository.ChatMessageRepository;
 import com.textrefiner.chatservice.repository.ChatRoomRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,14 +25,15 @@ public class ChatMessageService {
 
     // 1. 메시지 전송 및 임시 AI 응답 저장
     @Transactional
-    public ChatMessage sendMessage(Long roomId, MessageRequest request) {
+    public ChatMessage sendMessage(Long roomId, String email, MessageRequest request) {
+        // 0. 요청자의 방인지 먼저 확인 (타인의 방이면 아무것도 저장하지 않고 404)
+        ChatRoom room = chatRoomRepository.findByIdAndUserEmail(roomId, email)
+                .orElseThrow(RoomNotFoundException::new);
+
         // 1. 유저가 보낸 날것의 메시지 DB에 저장
         ChatMessage userMessage = new ChatMessage(roomId, MessageRole.USER, request.getContent());
         chatMessageRepository.save(userMessage);
 
-        // 2. 현재 대화 중인 방 정보를 가져와서 누구(relation)와 대화하는지 확인
-        ChatRoom room = chatRoomRepository.findById(roomId)
-                .orElseThrow(() -> new RuntimeException("방을 찾을 수 없습니다."));
 
         // 3. AI 서비스에게 보낼 데이터(주문서) 조립
         AiRefineRequest aiRequest = AiRefineRequest.builder()
@@ -59,7 +61,9 @@ public class ChatMessageService {
 
     // 2. 특정 방의 전체 대화 내역 불러오기
     @Transactional(readOnly = true)
-    public List<ChatMessage> getMessages(Long roomId) {
+    public List<ChatMessage> getMessages(Long roomId, String email) {
+        chatRoomRepository.findByIdAndUserEmail(roomId, email)
+                .orElseThrow(RoomNotFoundException::new);
         return chatMessageRepository.findByRoomIdOrderByCreatedAtAsc(roomId);
     }
 }

@@ -14,22 +14,29 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ChatMessageController {
 
+    // gateway가 JWT 검증 후 주입하는 헤더
+    private static final String USER_EMAIL_HEADER = "X-User-Email";
+
     private final ChatMessageService chatMessageService;
 
-    // 1. 특정 방에 메시지 보내기
+    // 1. 특정 방에 메시지 보내기 (방 소유자만 가능)
     @PostMapping
     public ResponseEntity<ChatMessage> sendMessage(
             @PathVariable("roomId") Long roomId,
+            @RequestHeader(USER_EMAIL_HEADER) String email,
             @RequestBody MessageRequest request) {
 
-        ChatMessage savedMessage = chatMessageService.sendMessage(roomId, request);
+        ChatMessage savedMessage = chatMessageService.sendMessage(roomId, email, request);
         return ResponseEntity.ok(savedMessage);
     }
 
-    // 2. 특정 방의 모든 대화 내역 불러오기
+    // 2. 특정 방의 모든 대화 내역 불러오기 (방 소유자만 가능)
     @GetMapping
-    public ResponseEntity<List<ChatMessage>> getMessages(@PathVariable("roomId") Long roomId) {
-        List<ChatMessage> messages = chatMessageService.getMessages(roomId);
+    public ResponseEntity<List<ChatMessage>> getMessages(
+            @PathVariable("roomId") Long roomId,
+            @RequestHeader(USER_EMAIL_HEADER) String email) {
+
+        List<ChatMessage> messages = chatMessageService.getMessages(roomId, email);
         return ResponseEntity.ok(messages);
     }
 }
