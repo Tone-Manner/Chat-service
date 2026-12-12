@@ -32,4 +32,13 @@ public class ChatRoomController {
         List<ChatRoom> rooms = chatRoomService.getMyRooms(email);
         return ResponseEntity.ok(rooms);
     }
+
+    // 3. 방 삭제 API (방 소유자만. 삭제하면 쿼터가 반환된다)
+    @DeleteMapping("/{roomId}")
+    public ResponseEntity<Void> deleteRoom(
+            @PathVariable("roomId") Long roomId,
+            @RequestHeader("X-User-Email") String email) {
+        chatRoomService.deleteRoom(email, roomId);
+        return ResponseEntity.noContent().build();
+    }
 }
