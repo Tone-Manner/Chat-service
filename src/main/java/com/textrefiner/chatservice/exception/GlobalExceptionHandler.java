@@ -17,6 +17,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
+    // 무료 채팅방 제공량 소진
+    @ExceptionHandler(ChatRoomQuotaExceededException.class)
+    public ResponseEntity<ErrorResponse> handleQuotaExceeded(ChatRoomQuotaExceededException e) {
+        ErrorResponse response = new ErrorResponse(HttpStatus.FORBIDDEN.value(), e.getMessage());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+    }
+
+    // AI 서비스가 비어 있거나 올바르지 않은 응답을 준 경우
+    @ExceptionHandler(AiResponseException.class)
+    public ResponseEntity<ErrorResponse> handleAiResponse(AiResponseException e) {
+        ErrorResponse response = new ErrorResponse(HttpStatus.BAD_GATEWAY.value(), e.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(response);
+    }
+
     // 1. 다른 마이크로서비스(유저 서비스)와 통신하다가 에러가 났을 경우
     @ExceptionHandler(FeignException.class)
     public ResponseEntity<ErrorResponse> handleFeignException(FeignException e) {

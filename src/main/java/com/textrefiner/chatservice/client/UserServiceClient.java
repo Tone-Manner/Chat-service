@@ -1,7 +1,6 @@
 package com.textrefiner.chatservice.client;
 
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 
@@ -11,6 +10,6 @@ public interface UserServiceClient {
 
     // 유저 서비스에서 만들었던 '대화창 사용 권한 요청' API 주소
     @PostMapping("/api/v1/users/chat-rooms/use")
-    ResponseEntity<String> useChatRoom(@RequestHeader("X-User-Email") String email);
+    void useChatRoom(@RequestHeader("X-User-Email") String email);
 
 }
