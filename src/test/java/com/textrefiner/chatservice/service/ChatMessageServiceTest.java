@@ -130,4 +130,33 @@ class ChatMessageServiceTest {
 
         verify(messageRepository, never()).save(any());
     }
+
+    @Test
+    @DisplayName("검증 도입 전에 만든 방(relation이 비었거나 제한 위반)은 AI를 호출하지 않고 삭제를 안내한다")
+    void legacyRoomWithInvalidRelationIsRejected() {
+        for (String relation : new String[]{null, "친구!", "가".repeat(31)}) {
+            when(roomRepository.findByIdAndUserEmail(1L, EMAIL))
+                    .thenReturn(Optional.of(new ChatRoom(EMAIL, "t", relation)));
+
+            assertThatThrownBy(() -> service.sendMessage(1L, EMAIL, request("안녕하세요")))
+                    .isInstanceOf(com.textrefiner.chatservice.exception.UnusableRoomException.class)
+                    .hasMessageContaining("삭제하고 새로");
+        }
+        verifyNoInteractions(aiClient);
+        verify(messageRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("ai-service의 502는 문장을 바꿔 보라는 AiResponseException이 된다")
+    void aiBadGatewayBecomesAiResponseException() {
+        when(roomRepository.findByIdAndUserEmail(1L, EMAIL))
+                .thenReturn(Optional.of(new ChatRoom(EMAIL, "t", "친구")));
+        feign.FeignException badGateway = mock(feign.FeignException.class);
+        when(badGateway.status()).thenReturn(502);
+        when(aiClient.refineText(any(AiRefineRequest.class))).thenThrow(badGateway);
+
+        assertThatThrownBy(() -> service.sendMessage(1L, EMAIL, request("안녕하세요")))
+                .isInstanceOf(AiResponseException.class)
+                .hasMessageContaining("문장을 바꾸거나");
+    }
 }

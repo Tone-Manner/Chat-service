@@ -9,9 +9,12 @@ spring:
     openfeign:
       client:
         config:
-          default:
-            connectTimeout: 3000  # AI 서버와 연결할 때 최대 3초 대기
-            readTimeout: 40000    # ai-service의 최악 시간(Gemini 연결 3초+읽기 15초, 1회 재시도=36초)보다 길게
+          default:              # user-service 등 일반 내부 호출
+            connectTimeout: 2000
+            readTimeout: 5000
+          ai-service:
+            connectTimeout: 3000
+            readTimeout: 40000   # ai-service의 최악 시간(Gemini 연결 3초+읽기 15초, 1회 재시도=36초)보다 길게
 
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver

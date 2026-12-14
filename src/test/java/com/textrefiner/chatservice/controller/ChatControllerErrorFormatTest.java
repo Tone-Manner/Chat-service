@@ -67,6 +67,7 @@ class ChatControllerErrorFormatTest {
     void feignErrorsAreMapped() throws Exception {
         assertFeign(-1, new SocketTimeoutException("Read timed out"), 504);
         assertFeign(504, null, 504);
+        assertFeign(-1, new SocketTimeoutException("Connect timed out"), 503);
         assertFeign(-1, null, 503);
         assertFeign(503, null, 503);
         assertFeign(500, null, 502);

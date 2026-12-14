@@ -31,6 +31,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return error(HttpStatus.FORBIDDEN, e.getMessage());
     }
 
+    // 대상 설정이 현재 제한에 맞지 않는 예전 방
+    @ExceptionHandler(UnusableRoomException.class)
+    public ResponseEntity<ErrorResponse> handleUnusableRoom(UnusableRoomException e) {
+        return error(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     // AI 서비스가 비어 있거나 올바르지 않은 응답을 준 경우
     @ExceptionHandler(AiResponseException.class)
     public ResponseEntity<ErrorResponse> handleAiResponse(AiResponseException e) {
@@ -43,7 +49,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ErrorResponse> handleFeignException(FeignException e) {
         log.error("연동 서비스 호출 실패. status={}, type={}", e.status(), e.getClass().getSimpleName());
 
-        if (e.status() == 504 || e.getCause() instanceof SocketTimeoutException) {
+        if (e.status() == 504 || isReadTimeout(e.getCause())) {
             return error(HttpStatus.GATEWAY_TIMEOUT, "연동 서비스의 응답이 지연되고 있습니다. 잠시 후 다시 시도해주세요.");
         }
         if (e.status() == -1 || e.status() == 503) {
@@ -71,8 +77,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        // 직렬화 실패처럼 부모 클래스가 처리하는 5xx도 원인을 남긴다
+        if (status.is5xxServerError()) {
+            log.error("처리하지 못한 예외", ex);
+        }
         Object response = body instanceof ErrorResponse ? body : new ErrorResponse(status.value(), defaultMessage(status));
         return new ResponseEntity<>(response, headers, status);
+    }
+
+    // 연결 타임아웃도 SocketTimeoutException이지만 "연결 불가(503)"로 본다
+    private static boolean isReadTimeout(Throwable cause) {
+        return cause instanceof SocketTimeoutException
+                && !String.valueOf(cause.getMessage()).toLowerCase().startsWith("connect");
     }
 
     private static String defaultMessage(HttpStatusCode status) {
