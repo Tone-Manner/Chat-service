@@ -72,7 +72,7 @@ public class ChatRoomService {
     // 2. 내 대화창 목록 조회 로직
     @Transactional(readOnly = true)
     public List<ChatRoom> getMyRooms(String email) {
-        return chatRoomRepository.findByUserEmailOrderByCreatedAtDesc(email);
+        return chatRoomRepository.findByUserEmailOrderByCreatedAtDescIdDesc(email);
     }
 
     // 보상 호출 실패는 원래 오류를 가리지 않도록 로그만 남긴다(이 경우에만 쿼터가 남을 수 있다: user-service가 계속 불가할 때)

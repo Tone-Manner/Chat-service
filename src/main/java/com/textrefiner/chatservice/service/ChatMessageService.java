@@ -76,6 +76,6 @@ public class ChatMessageService {
     public List<ChatMessage> getMessages(Long roomId, String email) {
         chatRoomRepository.findByIdAndUserEmail(roomId, email)
                 .orElseThrow(RoomNotFoundException::new);
-        return chatMessageRepository.findByRoomIdOrderByCreatedAtAsc(roomId);
+        return chatMessageRepository.findByRoomIdOrderByCreatedAtAscIdAsc(roomId);
     }
 }

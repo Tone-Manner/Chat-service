@@ -11,7 +11,7 @@ spring:
         config:
           default:
             connectTimeout: 3000  # AI 서버와 연결할 때 최대 3초 대기
-            readTimeout: 35000    # ai-service의 Gemini 읽기 타임아웃(30초)보다 5초 여유
+            readTimeout: 40000    # ai-service의 최악 시간(Gemini 연결 3초+읽기 15초, 1회 재시도=36초)보다 길게
 
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver

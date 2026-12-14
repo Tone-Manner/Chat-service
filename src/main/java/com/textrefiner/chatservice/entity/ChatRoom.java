@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(indexes = @Index(name = "idx_chat_room_owner", columnList = "user_email, created_at"))
 @Getter
 @NoArgsConstructor
 public class ChatRoom {

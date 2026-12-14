@@ -1,6 +1,8 @@
 package com.textrefiner.chatservice.controller;
 
 import com.textrefiner.chatservice.dto.ChatRoomCreateRequest;
+import com.textrefiner.chatservice.dto.ChatRoomResponse;
+import jakarta.validation.Valid;
 import com.textrefiner.chatservice.entity.ChatRoom;
 import com.textrefiner.chatservice.service.ChatRoomService;
 import lombok.RequiredArgsConstructor;
@@ -17,20 +19,20 @@ public class ChatRoomController {
 
     // 1. 방 생성 API (이메일은 gateway가 JWT 검증 후 주입한 X-User-Email 헤더 사용)
     @PostMapping
-    public ResponseEntity<ChatRoom> createRoom(
+    public ResponseEntity<ChatRoomResponse> createRoom(
             @RequestHeader("X-User-Email") String email,
-            @RequestBody ChatRoomCreateRequest request) {
+            @Valid @RequestBody ChatRoomCreateRequest request) {
 
         ChatRoom room = chatRoomService.createRoom(email, request.getRelation());
 
-        return ResponseEntity.ok(room);
+        return ResponseEntity.ok(ChatRoomResponse.from(room));
     }
 
     // 2. 내 방 목록 조회 API
     @GetMapping
-    public ResponseEntity<List<ChatRoom>> getMyRooms(@RequestHeader("X-User-Email") String email) {
+    public ResponseEntity<List<ChatRoomResponse>> getMyRooms(@RequestHeader("X-User-Email") String email) {
         List<ChatRoom> rooms = chatRoomService.getMyRooms(email);
-        return ResponseEntity.ok(rooms);
+        return ResponseEntity.ok(rooms.stream().map(ChatRoomResponse::from).toList());
     }
 
     // 3. 방 삭제 API (방 소유자만. 삭제하면 쿼터가 반환된다)

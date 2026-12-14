@@ -70,7 +70,7 @@ class ChatMessageServiceTest {
         assertThatThrownBy(() -> service.getMessages(1L, "attacker@example.com"))
                 .isInstanceOf(RoomNotFoundException.class);
 
-        verify(messageRepository, never()).findByRoomIdOrderByCreatedAtAsc(any());
+        verify(messageRepository, never()).findByRoomIdOrderByCreatedAtAscIdAsc(any());
     }
 
     // ---- 2단계: 트랜잭션 분리/AI 응답 처리 ----
