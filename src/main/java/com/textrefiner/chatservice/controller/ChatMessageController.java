@@ -1,6 +1,8 @@
 package com.textrefiner.chatservice.controller;
 
 import com.textrefiner.chatservice.dto.ChatMessageResponse;
+import com.textrefiner.chatservice.dto.SendMessageResponse;
+import com.textrefiner.chatservice.service.SentMessages;
 import com.textrefiner.chatservice.dto.MessageRequest;
 import jakarta.validation.Valid;
 import com.textrefiner.chatservice.entity.ChatMessage;
@@ -23,13 +25,13 @@ public class ChatMessageController {
 
     // 1. 특정 방에 메시지 보내기 (방 소유자만 가능)
     @PostMapping
-    public ResponseEntity<ChatMessageResponse> sendMessage(
+    public ResponseEntity<SendMessageResponse> sendMessage(
             @PathVariable("roomId") Long roomId,
             @RequestHeader(USER_EMAIL_HEADER) String email,
             @Valid @RequestBody MessageRequest request) {
 
-        ChatMessage savedMessage = chatMessageService.sendMessage(roomId, email, request);
-        return ResponseEntity.ok(ChatMessageResponse.from(savedMessage));
+        SentMessages sent = chatMessageService.sendMessage(roomId, email, request);
+        return ResponseEntity.ok(SendMessageResponse.of(sent.userMessage(), sent.aiMessage()));
     }
 
     // 2. 특정 방의 모든 대화 내역 불러오기 (방 소유자만 가능)

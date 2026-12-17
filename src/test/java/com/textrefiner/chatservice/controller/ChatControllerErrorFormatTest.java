@@ -102,4 +102,21 @@ class ChatControllerErrorFormatTest {
                 .andExpect(jsonPath("$[0].relation").value("친구"))
                 .andExpect(jsonPath("$[0].userEmail").doesNotExist());
     }
+
+    @Test
+    @DisplayName("전송 응답은 사용자 메시지와 AI 메시지(추천 문장 배열 포함)를 함께 담는다")
+    void sendResponseContainsBothMessages() throws Exception {
+        var user = new com.textrefiner.chatservice.entity.ChatMessage(
+                1L, com.textrefiner.chatservice.entity.MessageRole.USER, "안녕하세요");
+        var ai = new com.textrefiner.chatservice.entity.ChatMessage(1L, "본문", List.of("문장1", "문장2"));
+        when(messageService.sendMessage(any(), any(), any()))
+                .thenReturn(new com.textrefiner.chatservice.service.SentMessages(user, ai));
+
+        mvc.perform(json("/api/v1/chats/rooms/1/messages", "{\"content\":\"안녕하세요\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userMessage.role").value("USER"))
+                .andExpect(jsonPath("$.userMessage.suggestions").isEmpty())
+                .andExpect(jsonPath("$.aiMessage.role").value("AI"))
+                .andExpect(jsonPath("$.aiMessage.suggestions[1]").value("문장2"));
+    }
 }

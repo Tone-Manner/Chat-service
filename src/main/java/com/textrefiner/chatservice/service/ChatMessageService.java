@@ -36,7 +36,7 @@ public class ChatMessageService {
      * 순서: 방 소유자 확인 → AI 호출(트랜잭션 없음) → 사용자 메시지와 AI 메시지를 하나의 짧은 트랜잭션으로 저장.
      * AI 호출이 실패하면 아무것도 저장되지 않는다(기존 동작 유지).
      */
-    public ChatMessage sendMessage(Long roomId, String email, MessageRequest request) {
+    public SentMessages sendMessage(Long roomId, String email, MessageRequest request) {
         // 0. 요청자의 방인지 먼저 확인 (타인의 방이면 아무것도 저장하지 않고 404)
         ChatRoom room = chatRoomRepository.findByIdAndUserEmail(roomId, email)
                 .orElseThrow(RoomNotFoundException::new);
@@ -67,7 +67,7 @@ public class ChatMessageService {
         for (int i = 0; i < texts.size(); i++) {
             aiReply.append(i + 1).append(". ").append(texts.get(i)).append("\n");
         }
-        ChatMessage aiMessage = new ChatMessage(roomId, MessageRole.AI, aiReply.toString().trim());
+        ChatMessage aiMessage = new ChatMessage(roomId, aiReply.toString().trim(), texts);
 
         // 5. 두 메시지를 한 번에 저장 (짧은 트랜잭션)
         transactionOperations.executeWithoutResult(status -> {
@@ -75,8 +75,8 @@ public class ChatMessageService {
             chatMessageRepository.save(aiMessage);
         });
 
-        // 6. 프론트엔드에게는 유저 메시지 반환 (기존 리턴 방식 유지)
-        return userMessage;
+        // 6. 저장된 두 메시지를 함께 반환
+        return new SentMessages(userMessage, aiMessage);
     }
 
     // ai-service의 502는 "결과를 만들지 못함"이므로 통신 장애와 구분해 문장을 바꿔 보라고 안내한다

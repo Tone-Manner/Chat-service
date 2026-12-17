@@ -83,7 +83,7 @@ class ChatMessageServiceTest {
         when(aiClient.refineText(any(AiRefineRequest.class)))
                 .thenReturn(new AiRefineResponse(List.of("문장1", "문장2")));
 
-        ChatMessage result = service.sendMessage(1L, EMAIL, request("보고서 늦어서 죄송해요"));
+        SentMessages result = service.sendMessage(1L, EMAIL, request("보고서 늦어서 죄송해요"));
 
         InOrder order = inOrder(aiClient, messageRepository);
         order.verify(aiClient).refineText(any(AiRefineRequest.class));
@@ -93,8 +93,10 @@ class ChatMessageServiceTest {
         assertThat(saved.getAllValues()).extracting(ChatMessage::getRole)
                 .containsExactly(MessageRole.USER, MessageRole.AI);
         assertThat(saved.getAllValues().get(1).getContent()).contains("1. 문장1").contains("2. 문장2");
-        assertThat(result.getRole()).isEqualTo(MessageRole.USER);
-        assertThat(result.getContent()).isEqualTo("보고서 늦어서 죄송해요");
+        assertThat(result.userMessage().getRole()).isEqualTo(MessageRole.USER);
+        assertThat(result.userMessage().getSuggestions()).isEmpty();
+        assertThat(result.aiMessage().getSuggestions()).containsExactly("문장1", "문장2");
+        assertThat(result.userMessage().getContent()).isEqualTo("보고서 늦어서 죄송해요");
     }
 
     @Test
